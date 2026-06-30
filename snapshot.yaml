@@ -1,0 +1,20 @@
+---
+- name: Create Multiple VM Snapshots
+  hosts: localhost
+  gather_facts: no
+  collections:
+    - vmware.vmware
+  
+  tasks:
+    - name: Create snapshot for multiple VMs
+      vm_snapshot:
+        hostname: "{{ vcenter_hostname }}"
+        username: "{{ vcenter_username }}"
+        password: "{{ vcenter_password }}"
+        validate_certs: false
+        datacenter: "{{ datacenter_name }}"
+        name: "{{ item }}"
+        state: present
+        snapshot_name: "{{ snapshot_prefix }}-{{ lookup('pipe', 'date +%Y%m%d') }}"
+        description: "Automated snapshot via AAP"
+      loop: "{{ target_vms }}"
