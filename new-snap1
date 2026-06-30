@@ -1,0 +1,44 @@
+---
+- name: Create VMware Virtual Machine Snapshot
+  hosts: localhost
+  gather_facts: false
+  connection: local
+
+  vars:
+    # vCenter Connectivity Configuration
+    vcenter_hostname: "vcenter.example.local"
+    vcenter_username: "administrator@vsphere.local"
+    vcenter_password: "YourSecurePasswordHere"
+    validate_certs: false
+
+    # Target VM Configuration
+    target_datacenter: "Datacenter-01"
+    target_folder: "/Datacenter-01/vm/Production"  # Optional: required if multiple VMs share the same name
+    target_vm_name: "web-server-01"
+
+    # Snapshot Configuration
+    snap_name: "Pre-Patching_Snapshot"
+    snap_description: "Snapshot captured by Ansible prior to scheduled maintenance"
+    include_memory: true
+    quiesce_guest: true
+
+  tasks:
+    - name: Take VM Snapshot using vmware.vmware.vm_snapshot
+      vmware.vmware.vm_snapshot:
+        hostname: "{{ vcenter_hostname }}"
+        username: "{{ vcenter_username }}"
+        password: "{{ vcenter_password }}"
+        validate_certs: "{{ validate_certs }}"
+        datacenter: "{{ target_datacenter }}"
+        folder: "{{ target_folder | default(omit) }}"
+        name: "{{ target_vm_name }}"
+        snapshot_name: "{{ snap_name }}"
+        description: "{{ snap_description }}"
+        state: present
+        memory_dump: "{{ include_memory }}"
+        quiesce: "{{ quiesce_guest }}"
+      register: snapshot_result
+
+    - name: Display Snapshot Creation Results
+      ansible.builtin.debug:
+        var: snapshot_result
